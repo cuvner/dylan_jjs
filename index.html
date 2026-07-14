@@ -317,6 +317,114 @@
   }
   .start-btn:active { transform: scale(0.96); }
 
+  /* ============ SECURITY LOCK overlay ============ */
+  .lock {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(239, 68, 68, 0.12), transparent 70%),
+      rgba(13, 5, 24, 0.97);
+    z-index: 15;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s;
+  }
+  .lock.show { opacity: 1; pointer-events: auto; }
+  .lock-card {
+    width: 100%;
+    max-width: 340px;
+    background: linear-gradient(180deg, #2a1745, var(--bg-panel) 40%, #120722);
+    border: 3px solid var(--cursed-red);
+    border-radius: 22px;
+    padding: 20px 18px 22px;
+    box-shadow: 0 0 30px rgba(239, 68, 68, 0.4), inset 0 0 30px rgba(0, 0, 0, 0.6);
+    text-align: center;
+    transition: border-color 0.4s, box-shadow 0.4s;
+  }
+  .lock-card.unlocked {
+    border-color: var(--pump-green);
+    box-shadow: 0 0 35px rgba(74, 222, 128, 0.6), inset 0 0 30px rgba(0, 0, 0, 0.6);
+  }
+  .lock-card h2 {
+    font-size: clamp(1rem, 5vw, 1.3rem);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cursed-red);
+    text-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+  }
+  .lock-card .lock-sub {
+    margin-top: 8px;
+    font-size: clamp(0.7rem, 3.2vw, 0.8rem);
+    line-height: 1.5;
+    color: #d8c8f5;
+  }
+  .code-display {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 16px 0 6px;
+  }
+  .code-pair {
+    background: #000;
+    border: 2px solid rgba(251, 191, 36, 0.45);
+    border-radius: 10px;
+    padding: 8px 10px;
+    min-width: 62px;
+    font-size: clamp(1.4rem, 7vw, 1.8rem);
+    font-weight: bold;
+    color: var(--pump-amber);
+    text-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.1em;
+  }
+  .code-labels {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .code-labels span {
+    min-width: 62px;
+    padding: 0 10px;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    color: #7c6f9f;
+    text-transform: uppercase;
+  }
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .key {
+    padding: 13px 0;
+    font-family: inherit;
+    font-size: clamp(1.1rem, 5vw, 1.4rem);
+    font-weight: bold;
+    color: var(--cursed-blue);
+    background: linear-gradient(180deg, #16082b, #000);
+    border: 2px solid rgba(56, 189, 248, 0.35);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.07s ease;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .key:active { transform: scale(0.9); border-color: var(--cursed-blue); }
+  .key.clear { color: var(--cursed-red); border-color: rgba(239, 68, 68, 0.4); font-size: clamp(0.8rem, 3.6vw, 1rem); }
+  .lock-msg {
+    margin-top: 12px;
+    min-height: 1.4em;
+    font-size: clamp(0.72rem, 3.3vw, 0.85rem);
+    letter-spacing: 0.08em;
+  }
+  .lock-msg.bad { color: var(--cursed-red); }
+  .lock-msg.good { color: var(--pump-green); text-shadow: 0 0 10px rgba(74, 222, 128, 0.7); }
+
   /* ============ DOMAIN EXPANSION overlay ============ */
   .domain {
     position: fixed;
@@ -407,11 +515,27 @@
     </div>
     <div class="how">
       <div class="how-title">How to Play</div>
-      ① Tap the pump digits to flip each bit between <strong>0</strong> and <strong>1</strong><br>
-      ② Hit <strong>⚡ Pump It ⚡</strong> to see your number as cash<br>
-      ③ Enter the <strong>highest 5-bit number</strong> to fill your tank and win the jackpot
+      ① Unlock the pump — it demands your <strong>birthday</strong><br>
+      ② Tap the pump digits to flip each bit between <strong>0</strong> and <strong>1</strong><br>
+      ③ Hit <strong>⚡ Pump It ⚡</strong> to see your number as cash<br>
+      ④ Enter the <strong>highest 5-bit number</strong> to fill your tank and win the jackpot
     </div>
     <button class="start-btn" id="startBtn">Start Refuelling</button>
+  </div>
+</div>
+
+<div class="lock" id="lock">
+  <div class="lock-card" id="lockCard">
+    <h2>🔒 Pump Locked</h2>
+    <p class="lock-sub">The cursed pump scans your soul…<br>Enter your <strong>birthday</strong> to prove your identity, sorcerer.</p>
+    <div class="code-display">
+      <div class="code-pair" id="pairDay">––</div>
+      <div class="code-pair" id="pairMonth">––</div>
+      <div class="code-pair" id="pairYear">––</div>
+    </div>
+    <div class="code-labels"><span>Day</span><span>Month</span><span>Year</span></div>
+    <div class="keypad" id="keypad"></div>
+    <div class="lock-msg" id="lockMsg"></div>
   </div>
 </div>
 
@@ -491,9 +615,61 @@
 
   domainEl.addEventListener('click', () => domainEl.classList.remove('show'));
 
+  // ============ SECURITY LOCK ============
+  const SECRET = '011012'; // birthday: 01 10 12
+  const lockEl = document.getElementById('lock');
+  const lockCard = document.getElementById('lockCard');
+  const lockMsg = document.getElementById('lockMsg');
+  const pairs = [document.getElementById('pairDay'), document.getElementById('pairMonth'), document.getElementById('pairYear')];
+  let entry = '';
+  let checking = false;
+
   document.getElementById('startBtn').addEventListener('click', () => {
     document.getElementById('intro').classList.add('hide');
+    lockEl.classList.add('show');
   });
+
+  const keypadEl = document.getElementById('keypad');
+  ['1','2','3','4','5','6','7','8','9','CLR','0','⌫'].forEach(k => {
+    const btn = document.createElement('button');
+    btn.className = 'key' + (k === 'CLR' || k === '⌫' ? ' clear' : '');
+    btn.textContent = k;
+    btn.addEventListener('click', () => {
+      if (checking) return;
+      if (k === 'CLR') entry = '';
+      else if (k === '⌫') entry = entry.slice(0, -1);
+      else if (entry.length < 6) entry += k;
+      renderEntry();
+      if (entry.length === 6) checkCode();
+    });
+    keypadEl.appendChild(btn);
+  });
+
+  function renderEntry() {
+    const padded = entry.padEnd(6, '–');
+    pairs.forEach((p, i) => { p.textContent = padded.slice(i * 2, i * 2 + 2); });
+  }
+
+  function checkCode() {
+    checking = true;
+    if (entry === SECRET) {
+      lockCard.classList.add('unlocked');
+      lockMsg.className = 'lock-msg good';
+      lockMsg.textContent = '✔ IDENTITY CONFIRMED — PUMP UNLOCKED';
+      setTimeout(() => lockEl.classList.remove('show'), 1200);
+    } else {
+      lockCard.classList.add('shake');
+      lockMsg.className = 'lock-msg bad';
+      lockMsg.textContent = '✖ THE CURSE REJECTS YOU — WRONG BIRTHDAY';
+      setTimeout(() => {
+        lockCard.classList.remove('shake');
+        entry = '';
+        renderEntry();
+        lockMsg.textContent = '';
+        checking = false;
+      }, 1200);
+    }
+  }
 
   function reset() {
     solved = false;

@@ -173,14 +173,6 @@
   .digit.on { border-color: var(--cursed-blue); box-shadow: 0 0 14px rgba(56, 189, 248, 0.6), inset 0 0 10px rgba(56, 189, 248, 0.15); }
   .digit.on .bit { color: var(--cursed-blue); text-shadow: 0 0 10px rgba(56, 189, 248, 1), 0 0 30px rgba(56, 189, 248, 0.5); }
 
-  .digit .pv {
-    display: block;
-    margin-top: 4px;
-    font-size: clamp(0.55rem, 2.6vw, 0.7rem);
-    color: var(--neon-pink);
-    letter-spacing: 0.05em;
-  }
-
   .hint {
     font-size: 0.65rem;
     color: #7c6f9f;
@@ -241,6 +233,90 @@
   }
   .reset-btn:active { background: rgba(168, 85, 247, 0.2); }
 
+  /* ============ INTRO STORY overlay ============ */
+  .intro {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(168, 85, 247, 0.18), transparent 70%),
+      rgba(13, 5, 24, 0.97);
+    z-index: 20;
+    padding: 20px;
+    transition: opacity 0.5s;
+  }
+  .intro.hide { opacity: 0; pointer-events: none; }
+  .intro-card {
+    width: 100%;
+    max-width: 400px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #2a1745, var(--bg-panel) 40%, #120722);
+    border: 3px solid var(--neon-purple);
+    border-radius: 22px;
+    padding: 22px 20px 24px;
+    box-shadow: 0 0 30px rgba(168, 85, 247, 0.5), inset 0 0 30px rgba(0, 0, 0, 0.6);
+    text-align: center;
+  }
+  .intro-card h2 {
+    font-size: clamp(1.1rem, 5.5vw, 1.5rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, var(--cursed-blue), var(--neon-pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.7));
+  }
+  .intro-card .story {
+    margin: 14px 0;
+    font-size: clamp(0.8rem, 3.6vw, 0.92rem);
+    line-height: 1.65;
+    color: #d8c8f5;
+    text-align: left;
+  }
+  .intro-card .story em { color: var(--cursed-blue); font-style: normal; font-weight: bold; }
+  .intro-card .story .danger { color: var(--cursed-red); font-weight: bold; }
+  .intro-card .how {
+    margin: 14px 0 18px;
+    padding: 12px 14px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px dashed rgba(56, 189, 248, 0.4);
+    border-radius: 12px;
+    font-size: clamp(0.72rem, 3.3vw, 0.85rem);
+    line-height: 1.7;
+    color: #bae6fd;
+    text-align: left;
+  }
+  .how-title {
+    font-size: 0.62rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--pump-amber);
+    margin-bottom: 6px;
+  }
+  .start-btn {
+    width: 100%;
+    padding: 15px;
+    font-family: inherit;
+    font-size: clamp(0.95rem, 4.3vw, 1.15rem);
+    font-weight: bold;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(135deg, var(--cursed-blue), var(--neon-purple));
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+    transition: transform 0.08s ease;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .start-btn:active { transform: scale(0.96); }
+
   /* ============ DOMAIN EXPANSION overlay ============ */
   .domain {
     position: fixed;
@@ -297,7 +373,7 @@
 
 <div class="game" id="game">
   <h1>Cursed Cash Pump</h1>
-  <p class="subtitle">Enter the <span class="curse">HIGHEST 5-bit number</span> to claim your cursed prize money 💴</p>
+  <p class="subtitle">You smashed your exams — now <span class="curse">refuel the cursed bike</span>. The pump only speaks binary 💴</p>
 
   <div class="pump">
     <div class="pump-header">
@@ -312,11 +388,30 @@
     </div>
 
     <div class="digits" id="digits"></div>
-    <div class="hint">▲ tap a place value to flip its bit ▲</div>
+    <div class="hint">▲ tap a digit to flip its bit ▲</div>
 
     <button class="submit-btn" id="submitBtn">⚡ Pump It ⚡</button>
 
     <div class="result" id="result"></div>
+  </div>
+</div>
+
+<div class="intro" id="intro">
+  <div class="intro-card">
+    <h2>⛽ Mission Briefing</h2>
+    <div class="story">
+      You just <em>SMASHED your exams</em> — every grade a Black Flash. 💥<br><br>
+      Time to celebrate… but your cursed bike is running on fumes, stranded at the
+      last petrol station before the Shibuya gate. The pump is <span class="danger">cursed</span>:
+      it only speaks <em>binary</em>, and it only pays out to sorcerers who can max it out.
+    </div>
+    <div class="how">
+      <div class="how-title">How to Play</div>
+      ① Tap the pump digits to flip each bit between <strong>0</strong> and <strong>1</strong><br>
+      ② Hit <strong>⚡ Pump It ⚡</strong> to see your number as cash<br>
+      ③ Enter the <strong>highest 5-bit number</strong> to fill your tank and win the jackpot
+    </div>
+    <button class="start-btn" id="startBtn">Start Refuelling</button>
   </div>
 </div>
 
@@ -345,7 +440,7 @@
     const btn = document.createElement('button');
     btn.className = 'digit';
     btn.setAttribute('aria-label', 'bit with place value ' + pv);
-    btn.innerHTML = '<span class="bit">0</span><span class="pv">' + pv + '</span>';
+    btn.innerHTML = '<span class="bit">0</span>';
     btn.addEventListener('click', () => {
       if (solved) return;
       bits[i] ^= 1;
@@ -395,6 +490,10 @@
   });
 
   domainEl.addEventListener('click', () => domainEl.classList.remove('show'));
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    document.getElementById('intro').classList.add('hide');
+  });
 
   function reset() {
     solved = false;

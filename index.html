@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CURSED CASH PUMP ⛽</title>
+<style>
+  :root {
+    --bg-deep: #0d0518;
+    --bg-panel: #1a0b2e;
+    --neon-purple: #a855f7;
+    --neon-pink: #ec4899;
+    --cursed-blue: #38bdf8;
+    --cursed-red: #ef4444;
+    --pump-green: #4ade80;
+    --pump-amber: #fbbf24;
+    --off-seg: #1e293b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { height: 100%; }
+
+  body {
+    background: var(--bg-deep);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(168, 85, 247, 0.25), transparent),
+      radial-gradient(ellipse 60% 40% at 20% 110%, rgba(56, 189, 248, 0.12), transparent),
+      radial-gradient(ellipse 60% 40% at 90% 100%, rgba(239, 68, 68, 0.10), transparent);
+    color: #e9d5ff;
+    font-family: "Courier New", monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 16px;
+    overflow-x: hidden;
+    touch-action: manipulation;
+  }
+
+  /* floating cursed energy particles */
+  .particle {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    animation: float 8s infinite ease-in-out;
+    z-index: 0;
+  }
+  @keyframes float {
+    0%   { transform: translateY(20px) scale(0.5); opacity: 0; }
+    20%  { opacity: 0.7; }
+    80%  { opacity: 0.4; }
+    100% { transform: translateY(-90vh) scale(1.2); opacity: 0; }
+  }
+
+  .game {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: clamp(1.3rem, 6vw, 2rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, var(--cursed-blue), var(--neon-purple), var(--neon-pink), var(--cursed-red));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.8));
+    animation: titlePulse 2.5s ease-in-out infinite;
+  }
+  @keyframes titlePulse {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(168,85,247,0.6)); }
+    50%      { filter: drop-shadow(0 0 20px rgba(236,72,153,0.9)); }
+  }
+
+  .subtitle {
+    margin-top: 6px;
+    font-size: clamp(0.7rem, 3.2vw, 0.85rem);
+    color: #c4b5fd;
+    letter-spacing: 0.06em;
+  }
+  .subtitle .curse { color: var(--cursed-red); font-weight: bold; }
+
+  /* ============ THE PUMP ============ */
+  .pump {
+    margin: 22px auto 0;
+    background: linear-gradient(180deg, #2a1745, var(--bg-panel) 40%, #120722);
+    border: 3px solid var(--neon-purple);
+    border-radius: 22px;
+    padding: 18px 14px 20px;
+    box-shadow:
+      0 0 25px rgba(168, 85, 247, 0.45),
+      inset 0 0 30px rgba(0, 0, 0, 0.6);
+  }
+
+  .pump-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 12px;
+    border-bottom: 2px dashed rgba(168, 85, 247, 0.35);
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    color: var(--pump-amber);
+    text-transform: uppercase;
+  }
+  .pump-header .blink { animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0.15; } }
+
+  .prize-window {
+    margin: 14px auto 4px;
+    background: #000;
+    border: 2px solid rgba(74, 222, 128, 0.5);
+    border-radius: 10px;
+    padding: 10px 8px;
+    box-shadow: inset 0 0 18px rgba(74, 222, 128, 0.15);
+  }
+  .prize-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: rgba(74, 222, 128, 0.7);
+    text-transform: uppercase;
+  }
+  .prize-value {
+    font-size: clamp(2.2rem, 11vw, 3.2rem);
+    font-weight: bold;
+    color: var(--pump-green);
+    text-shadow: 0 0 12px rgba(74, 222, 128, 0.9), 0 0 40px rgba(74, 222, 128, 0.4);
+    font-variant-numeric: tabular-nums;
+    min-height: 1.2em;
+  }
+  .prize-value.hidden-mode { color: rgba(74, 222, 128, 0.35); text-shadow: none; letter-spacing: 0.2em; }
+
+  /* ============ BINARY DIGITS ============ */
+  .digits {
+    display: flex;
+    justify-content: center;
+    gap: clamp(6px, 2vw, 10px);
+    margin: 18px 0 6px;
+  }
+
+  .digit {
+    flex: 1;
+    max-width: 68px;
+    cursor: pointer;
+    border: none;
+    background: linear-gradient(180deg, #16082b, #000);
+    border: 2px solid rgba(56, 189, 248, 0.35);
+    border-radius: 12px;
+    padding: 10px 0 8px;
+    font-family: inherit;
+    transition: transform 0.08s ease, border-color 0.2s, box-shadow 0.2s;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .digit:active { transform: scale(0.92); }
+
+  .digit .bit {
+    display: block;
+    font-size: clamp(1.9rem, 9vw, 2.6rem);
+    font-weight: bold;
+    line-height: 1.1;
+    color: var(--off-seg);
+    text-shadow: none;
+    transition: color 0.15s, text-shadow 0.15s;
+  }
+  .digit.on { border-color: var(--cursed-blue); box-shadow: 0 0 14px rgba(56, 189, 248, 0.6), inset 0 0 10px rgba(56, 189, 248, 0.15); }
+  .digit.on .bit { color: var(--cursed-blue); text-shadow: 0 0 10px rgba(56, 189, 248, 1), 0 0 30px rgba(56, 189, 248, 0.5); }
+
+  .digit .pv {
+    display: block;
+    margin-top: 4px;
+    font-size: clamp(0.55rem, 2.6vw, 0.7rem);
+    color: var(--neon-pink);
+    letter-spacing: 0.05em;
+  }
+
+  .hint {
+    font-size: 0.65rem;
+    color: #7c6f9f;
+    letter-spacing: 0.08em;
+    margin-bottom: 14px;
+  }
+
+  /* ============ SUBMIT ============ */
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    font-family: inherit;
+    font-size: clamp(1rem, 4.5vw, 1.25rem);
+    font-weight: bold;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(135deg, var(--cursed-red), var(--neon-pink) 50%, var(--neon-purple));
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(236, 72, 153, 0.5);
+    transition: transform 0.08s ease, box-shadow 0.2s;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .submit-btn:active { transform: scale(0.96); box-shadow: 0 0 35px rgba(236, 72, 153, 0.9); }
+
+  /* ============ RESULT ============ */
+  .result {
+    margin-top: 18px;
+    min-height: 74px;
+    font-size: clamp(0.85rem, 3.8vw, 1rem);
+    line-height: 1.5;
+  }
+  .result .verdict {
+    display: block;
+    font-size: clamp(1.1rem, 5vw, 1.5rem);
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+  .win .verdict { color: var(--pump-green); text-shadow: 0 0 14px rgba(74, 222, 128, 0.8); }
+  .lose .verdict { color: var(--cursed-red); text-shadow: 0 0 14px rgba(239, 68, 68, 0.8); }
+
+  .reset-btn {
+    margin-top: 10px;
+    background: transparent;
+    border: 1px solid var(--neon-purple);
+    color: var(--neon-purple);
+    font-family: inherit;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    padding: 8px 22px;
+    border-radius: 999px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .reset-btn:active { background: rgba(168, 85, 247, 0.2); }
+
+  /* ============ DOMAIN EXPANSION overlay ============ */
+  .domain {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.25), transparent 70%),
+      rgba(13, 5, 24, 0.96);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+    text-align: center;
+    padding: 20px;
+  }
+  .domain.show { opacity: 1; pointer-events: auto; }
+  .domain h2 {
+    font-size: clamp(1.6rem, 8vw, 3rem);
+    letter-spacing: 0.2em;
+    color: #fff;
+    text-shadow: 0 0 20px var(--cursed-blue), 0 0 60px var(--cursed-blue);
+    animation: domainZoom 0.6s ease-out;
+  }
+  @keyframes domainZoom { from { transform: scale(3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .domain p { margin-top: 12px; color: #bae6fd; font-size: clamp(0.9rem, 4vw, 1.1rem); letter-spacing: 0.1em; }
+  .domain .cash {
+    margin-top: 18px;
+    font-size: clamp(3rem, 16vw, 5rem);
+    font-weight: bold;
+    color: var(--pump-green);
+    text-shadow: 0 0 25px rgba(74, 222, 128, 1);
+    animation: cashPulse 0.8s ease-in-out infinite alternate;
+  }
+  @keyframes cashPulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+  .domain .tap { margin-top: 26px; font-size: 0.7rem; color: #7c6f9f; letter-spacing: 0.2em; animation: blink 1.5s steps(2) infinite; }
+
+  /* screen shake on wrong answer */
+  .shake { animation: shake 0.4s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="game" id="game">
+  <h1>Cursed Cash Pump</h1>
+  <p class="subtitle">Enter the <span class="curse">HIGHEST 5-bit number</span> to claim your cursed prize money 💴</p>
+
+  <div class="pump">
+    <div class="pump-header">
+      <span>⛽ PUMP 01</span>
+      <span class="blink">● CURSED</span>
+      <span>GRADE 1</span>
+    </div>
+
+    <div class="prize-window">
+      <div class="prize-label">Prize Payout</div>
+      <div class="prize-value hidden-mode" id="prizeDisplay">£ ??</div>
+    </div>
+
+    <div class="digits" id="digits"></div>
+    <div class="hint">▲ tap a place value to flip its bit ▲</div>
+
+    <button class="submit-btn" id="submitBtn">⚡ Pump It ⚡</button>
+
+    <div class="result" id="result"></div>
+  </div>
+</div>
+
+<div class="domain" id="domain">
+  <h2>DOMAIN EXPANSION</h2>
+  <p>〜 Infinite Currency 〜</p>
+  <div class="cash" id="domainCash">£31</div>
+  <p>Maximum cursed energy: all 5 bits ON</p>
+  <p class="tap">tap anywhere to close</p>
+</div>
+
+<script>
+  const PLACE_VALUES = [16, 8, 4, 2, 1];
+  let bits = [0, 0, 0, 0, 0];
+  let solved = false;
+
+  const digitsEl = document.getElementById('digits');
+  const prizeEl = document.getElementById('prizeDisplay');
+  const resultEl = document.getElementById('result');
+  const submitBtn = document.getElementById('submitBtn');
+  const domainEl = document.getElementById('domain');
+  const gameEl = document.getElementById('game');
+
+  // build the 5 pump digits
+  PLACE_VALUES.forEach((pv, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'digit';
+    btn.setAttribute('aria-label', 'bit with place value ' + pv);
+    btn.innerHTML = '<span class="bit">0</span><span class="pv">' + pv + '</span>';
+    btn.addEventListener('click', () => {
+      if (solved) return;
+      bits[i] ^= 1;
+      btn.classList.toggle('on', bits[i] === 1);
+      btn.querySelector('.bit').textContent = bits[i];
+    });
+    digitsEl.appendChild(btn);
+  });
+
+  function currentValue() {
+    return bits.reduce((sum, b, i) => sum + b * PLACE_VALUES[i], 0);
+  }
+
+  const taunts = [
+    'The cursed spirit laughs at your binary…',
+    'Not enough cursed energy. Flip more bits!',
+    'Gojo would be disappointed. Try again!',
+    'Your technique is incomplete, sorcerer.',
+    'So close to a Black Flash… but no.'
+  ];
+
+  submitBtn.addEventListener('click', () => {
+    if (solved) return;
+    const val = currentValue();
+
+    prizeEl.classList.remove('hidden-mode');
+    prizeEl.textContent = '£' + val;
+
+    if (val === 31) {
+      solved = true;
+      resultEl.className = 'result win';
+      resultEl.innerHTML = '<span class="verdict">✦ MAXIMUM OUTPUT ✦</span>' +
+        '11111 in binary = <strong>16 + 8 + 4 + 2 + 1 = 31</strong><br>You win the full <strong>£31</strong> cursed jackpot!';
+      document.getElementById('domainCash').textContent = '£31';
+      setTimeout(() => domainEl.classList.add('show'), 500);
+      resultEl.insertAdjacentHTML('beforeend', '<br><button class="reset-btn" id="resetBtn">Exorcise &amp; Replay</button>');
+      document.getElementById('resetBtn').addEventListener('click', reset);
+    } else {
+      gameEl.classList.remove('shake');
+      void gameEl.offsetWidth; // restart animation
+      gameEl.classList.add('shake');
+      const taunt = taunts[Math.floor(Math.random() * taunts.length)];
+      resultEl.className = 'result lose';
+      resultEl.innerHTML = '<span class="verdict">✖ ' + (val === 0 ? 'ZERO ENERGY' : 'ONLY £' + val) + ' ✖</span>' +
+        taunt + '<br>A higher 5-bit number exists… keep flipping!';
+    }
+  });
+
+  domainEl.addEventListener('click', () => domainEl.classList.remove('show'));
+
+  function reset() {
+    solved = false;
+    bits = [0, 0, 0, 0, 0];
+    document.querySelectorAll('.digit').forEach(d => {
+      d.classList.remove('on');
+      d.querySelector('.bit').textContent = '0';
+    });
+    prizeEl.classList.add('hidden-mode');
+    prizeEl.textContent = '£ ??';
+    resultEl.className = 'result';
+    resultEl.innerHTML = '';
+  }
+
+  // spawn floating cursed-energy particles
+  const colors = ['rgba(56,189,248,0.8)', 'rgba(168,85,247,0.8)', 'rgba(236,72,153,0.7)', 'rgba(239,68,68,0.6)'];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 3 + Math.random() * 6;
+    p.style.width = p.style.height = size + 'px';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.bottom = '-20px';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.boxShadow = '0 0 8px ' + colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDelay = (Math.random() * 8) + 's';
+    p.style.animationDuration = (6 + Math.random() * 6) + 's';
+    document.body.appendChild(p);
+  }
+</script>
+</body>
+</html>

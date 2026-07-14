@@ -369,35 +369,39 @@
     margin: 16px 0 6px;
   }
   .code-pair {
+    flex: 1;
     background: #000;
     border: 2px solid rgba(251, 191, 36, 0.45);
     border-radius: 10px;
-    padding: 8px 10px;
-    min-width: 62px;
-    font-size: clamp(1.4rem, 7vw, 1.8rem);
+    padding: 9px 4px;
+    font-size: clamp(0.85rem, 4.2vw, 1.15rem);
     font-weight: bold;
     color: var(--pump-amber);
     text-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .code-pair.active {
+    border-color: var(--cursed-blue);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
   }
   .code-labels {
     display: flex;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 14px;
   }
   .code-labels span {
-    min-width: 62px;
-    padding: 0 10px;
+    flex: 1;
     font-size: 0.6rem;
-    letter-spacing: 0.25em;
+    letter-spacing: 0.2em;
     color: #7c6f9f;
     text-transform: uppercase;
   }
   .keypad {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 8px;
   }
   .key {
@@ -515,7 +519,7 @@
     </div>
     <div class="how">
       <div class="how-title">How to Play</div>
-      ① Unlock the pump — it demands your <strong>birthday</strong><br>
+      ① Unlock the pump — it demands your <strong>birthday in 5-bit binary</strong> (day, month, year)<br>
       ② Tap the pump digits to flip each bit between <strong>0</strong> and <strong>1</strong><br>
       ③ Hit <strong>⚡ Pump It ⚡</strong> to see your number as cash<br>
       ④ Enter the <strong>highest 5-bit number</strong> to fill your tank and win the jackpot
@@ -527,13 +531,13 @@
 <div class="lock" id="lock">
   <div class="lock-card" id="lockCard">
     <h2>🔒 Pump Locked</h2>
-    <p class="lock-sub">The cursed pump scans your soul…<br>Enter your <strong>birthday</strong> to prove your identity, sorcerer.</p>
-    <div class="code-display">
-      <div class="code-pair" id="pairDay">––</div>
-      <div class="code-pair" id="pairMonth">––</div>
-      <div class="code-pair" id="pairYear">––</div>
+    <p class="lock-sub">The cursed pump scans your soul…<br>Enter your <strong>birthday</strong> in <strong>5-bit binary</strong> to prove your identity, sorcerer.</p>
+    <div class="code-display" style="gap:8px;">
+      <div class="code-pair" id="pairDay">–––––</div>
+      <div class="code-pair" id="pairMonth">–––––</div>
+      <div class="code-pair" id="pairYear">–––––</div>
     </div>
-    <div class="code-labels"><span>Day</span><span>Month</span><span>Year</span></div>
+    <div class="code-labels"><span id="labelDay">Day</span><span id="labelMonth">Month</span><span id="labelYear">Year</span></div>
     <div class="keypad" id="keypad"></div>
     <div class="lock-msg" id="lockMsg"></div>
   </div>
@@ -616,21 +620,25 @@
   domainEl.addEventListener('click', () => domainEl.classList.remove('show'));
 
   // ============ SECURITY LOCK ============
-  const SECRET = '011012'; // birthday: 01 10 12
+  // birthday 01 10 12, each part as 5-bit binary: 1=00001, 10=01010, 12=01100
+  const SECRET = '000010101001100';
   const lockEl = document.getElementById('lock');
   const lockCard = document.getElementById('lockCard');
   const lockMsg = document.getElementById('lockMsg');
   const pairs = [document.getElementById('pairDay'), document.getElementById('pairMonth'), document.getElementById('pairYear')];
+  const labels = [document.getElementById('labelDay'), document.getElementById('labelMonth'), document.getElementById('labelYear')];
+  const labelNames = ['Day', 'Month', 'Year'];
   let entry = '';
   let checking = false;
 
   document.getElementById('startBtn').addEventListener('click', () => {
     document.getElementById('intro').classList.add('hide');
     lockEl.classList.add('show');
+    renderEntry();
   });
 
   const keypadEl = document.getElementById('keypad');
-  ['1','2','3','4','5','6','7','8','9','CLR','0','⌫'].forEach(k => {
+  ['0','1','⌫','CLR'].forEach(k => {
     const btn = document.createElement('button');
     btn.className = 'key' + (k === 'CLR' || k === '⌫' ? ' clear' : '');
     btn.textContent = k;
@@ -638,16 +646,26 @@
       if (checking) return;
       if (k === 'CLR') entry = '';
       else if (k === '⌫') entry = entry.slice(0, -1);
-      else if (entry.length < 6) entry += k;
+      else if (entry.length < 15) entry += k;
       renderEntry();
-      if (entry.length === 6) checkCode();
+      if (entry.length === 15) checkCode();
     });
     keypadEl.appendChild(btn);
   });
 
   function renderEntry() {
-    const padded = entry.padEnd(6, '–');
-    pairs.forEach((p, i) => { p.textContent = padded.slice(i * 2, i * 2 + 2); });
+    const padded = entry.padEnd(15, '–');
+    const activeField = Math.min(2, Math.floor(entry.length / 5));
+    pairs.forEach((p, i) => {
+      const bits = padded.slice(i * 5, i * 5 + 5);
+      p.textContent = bits;
+      p.classList.toggle('active', i === activeField && entry.length < 15);
+      // live decimal readout once a field is fully typed
+      const typed = entry.slice(i * 5, i * 5 + 5);
+      labels[i].textContent = typed.length === 5
+        ? labelNames[i] + ' = ' + parseInt(typed, 2)
+        : labelNames[i];
+    });
   }
 
   function checkCode() {
